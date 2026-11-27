@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-100 text-slate-800 antialiased;
+  font-feature-settings: "tnum" 1;
+}
+
+/* React Flow overrides */
+.react-flow__node {
+  font-family: inherit;
+}
+
+.react-flow__handle {
+  @apply h-2 w-2 rounded-full border-none bg-slate-400;
+}
+
+.react-flow__edge-path {
+  @apply stroke-slate-300;
+}
+
+.pdig-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.pdig-scroll::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-slate-300;
+}
+.pdig-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
