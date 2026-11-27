@@ -4,50 +4,49 @@ This file defines the mandatory operating protocol for all AI coding agents (4 C
 
 ---
 
-## 1. Spec-Driven Development: OpenSpec Workflow
+## 1. Mandatory Reading & ADRs
 
-All non-trivial changes MUST follow the **OpenSpec** lifecycle before any implementation code is written.
-
-### Directory Contract
-- `openspec/specs/<domain>/spec.md` — **Source of Truth** for current behavior, contracts, and acceptance scenarios.
-- `openspec/changes/<change-id>/` — Active change proposals (one folder per feature or architectural delta):
-  - `proposal.md` — Problem, JTBD, scope, anti-scope, and Go/No-Go criteria.
-  - `design.md` — Data model, API/Adapter contracts, trade-offs.
-  - `tasks.md` — Atomic checklist mapped to packages (`shared`, `db`, `core`, `connectors/*`, `api`, `mcp`, `web`).
-  - `specs/<domain>/spec.md` — Delta spec (`ADDED` / `MODIFIED` / `REMOVED` requirements).
-
-### Mandatory Execution Loop
-1. **Read first**: Read `docs/ARCHITECTURE_MVP.md`, relevant `openspec/specs/`, and this `AGENTS.md`.
-2. **Propose**: Create or update `openspec/changes/<change-id>/` before touching `packages/`.
-3. **Implement**: Execute tasks strictly within the scoped package(s). Do not modify unrelated domains.
-4. **Verify**: Run typecheck, unit tests, and Drift Audit (`git diff` vs `openspec/changes/<change-id>/`).
-5. **Archive**: On PR merge, fold spec deltas into `openspec/specs/` and archive the change folder.
+Before writing any code, every agent MUST read:
+- `docs/ARCHITECTURE_MVP.md`
+- `docs/adr/ADR-001-multi-tenant-and-multi-user.md`
+- `docs/adr/ADR-002-deterministic-gates-and-auto-linker.md`
+- `docs/adr/ADR-003-modular-architecture-and-ci-gates.md`
+- `docs/conventions/AGENT_GITHUB_CONVENTION.md`
 
 ---
 
-## 2. Parallel Agent Protocol (4 Cloud + 2 Local `dsh`)
+## 2. Spec-Driven Development: OpenSpec Workflow
 
-- **Branch naming**: `feat/<node-id>-<short-slug>` or `fix/<node-id>-<short-slug>` (used by PDIG Auto-Linker).
-- **Pull Requests**: Cloud agents MUST open **Draft PRs** referencing `[node:<id>]` and the `openspec/changes/<change-id>/` path. Direct pushes to `main` are forbidden.
-- **Package ownership per stream**: Do not edit `packages/shared` contracts and `packages/web` UI in the same uncoordinated PR unless explicitly scoped in `tasks.md`.
-- **Local `dsh` Auditor role**: Every cloud PR must pass a Spec-to-Code Drift check against `openspec/specs/` and the invariants below before merge.
-
----
-
-## 3. Architectural Invariants (Non-Negotiable)
-
-1. **Multi-Tenant Isolation**: Every database table (except `users` and `workspaces`), API route, and WebSocket room MUST enforce `project_id` scoping and RBAC (`owner | editor | viewer`).
-2. **Strict Adapter Boundary**: `packages/core` MUST ONLY depend on interfaces in `packages/shared` (`TrackerAdapter`, `RepoAdapter`, `DesignAdapter`). Never import concrete connectors (`github`, `agent-native`, `figma-mcp`) inside `core` or `web`.
-3. **Dual-DB Compatibility**: `packages/db` (Drizzle ORM) MUST remain compatible with both local **SQLite** (Windows native, zero Docker) and **PostgreSQL** (multi-user B2B). Avoid DB-specific SQL unless abstracted.
-4. **Layout Preservation**: Sync jobs from trackers, repos, or design tools MUST NEVER overwrite user-pinned `(x, y)` coordinates on existing `GraphNode` records. Auto-layout applies only to newly created nodes.
-5. **No Canvas Noise**: Commits, PRs, CI runs, and design previews MUST be stored as `EvidenceItem` records (Layer 3 Drawer), never as top-level graph nodes.
-6. **Optimistic Concurrency**: Node position and metadata updates MUST validate `version` to prevent silent overwrites in multi-user sessions.
+All non-trivial changes MUST follow the **OpenSpec** lifecycle before any implementation code is written:
+- `openspec/specs/<domain>/spec.md` — Source of Truth for current behavior and contracts.
+- `openspec/changes/<change-id>/` — Active change proposal (`proposal.md`, `design.md`, `tasks.md`, `specs/<domain>/spec.md`).
+- Loop: **Read -> Propose -> Implement (scoped package only) -> Verify (CI + Drift Audit) -> Archive**.
 
 ---
 
-## 4. Verification Gates (Before Marking PR Ready)
+## 3. Parallel Agent Protocol (4 Cloud + 2 Local `dsh`)
 
-- `pnpm -r typecheck` passes with zero errors.
-- `pnpm -r test` passes (especially `packages/core` Rollup Engine & Auto-Linker unit tests).
-- No circular dependencies in DAG validation or package imports.
-- Spec-to-Code Drift check confirms zero undocumented schema or contract changes.
+- Follow `docs/conventions/AGENT_GITHUB_CONVENTION.md` for branch names (`feat/<node-id>-<slug>`), PR tags (`[node:<id>]`), and test tags (`@node:<id>`).
+- Cloud agents MUST open **Draft PRs**. Direct pushes to `main` are forbidden.
+- Every cloud PR must pass a local `dsh` Spec-to-Code Drift check before merge.
+
+---
+
+## 4. Non-Negotiable Architectural Invariants
+
+1. **Multi-Tenant Guardrails (ADR-001):** Every domain table, API route, core function (`ctx: RequestContext`), and WebSocket room (`project:<id>`) MUST be scoped by `project_id`. No global singleton project state.
+2. **Single Postgres Schema (PGlite + PostgreSQL):** `packages/db` uses **Drizzle `pg-core`** only (PGlite locally on Windows, PostgreSQL in cloud). Never introduce SQLite-specific schemas.
+3. **Many-to-Many Evidence & Dual Readiness (ADR-002):** Link evidence via `evidence_node_links` (M:N). `auto_level` (L0–L5) is computed strictly deterministically from Git/CI artifacts; `human_level` is set only by humans; LLM only flags `drift_status`.
+4. **Strict Modular Boundaries (ADR-003):** `packages/shared` has 0 internal deps; `packages/core` imports ONLY `packages/shared`; `packages/web` imports ONLY `packages/shared`.
+5. **Layout Preservation:** Sync jobs MUST NEVER overwrite user-pinned `(x, y)` coordinates on existing `graph_nodes`.
+6. **MVP Design Scope:** `DesignAdapter` provides preview thumbnails + deep links to board/artboard only. No embedded UI editor in MVP.
+
+---
+
+## 5. Mandatory Verification Gates (CI & Local)
+
+Every PR MUST pass before review:
+- `pnpm arch:cycles` — zero circular dependencies (`dpdm` / `madge`).
+- `pnpm arch:boundaries` — zero layer violations (`dependency-cruiser`).
+- `pnpm -r typecheck` — zero TypeScript errors.
+- `pnpm -r test` — all unit tests pass (including `test:dag` and deterministic gate tests).

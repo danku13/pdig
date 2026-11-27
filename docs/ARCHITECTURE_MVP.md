@@ -1,111 +1,68 @@
-# Product Delivery Intelligence Graph (PDIG) — MVP Architecture
+# Product Delivery Intelligence Graph (PDIG) — MVP Architecture (v2)
 
-**Product Delivery Intelligence Graph (PDIG)** — это многослойная визуальная система управления разработкой (Node.js + React Flow), которая объединяет продуктовую стратегию (Исикава + USM), архитектуру фич (уровни `L0–L5`), UI-редакторы и реальный статус кода (PR, CI, коммиты) в едином направленном графе (DAG).
+**Product Delivery Intelligence Graph (PDIG)** — операционный продукт для соло-фаундеров и продуктовых команд, работающих с параллельными AI-агентами (4 облачных + 2 локальных потока). PDIG связывает стратегию (USM + Исикава), архитектуру фич, UI-превью и реальные артефакты Git/CI в едином направленном ацикличном графе (DAG).
 
-В архитектуру с первого дня заложены **мультипроектность, многопользовательский режим (RBAC)** и универсальные TypeScript-интерфейсы адаптеров для масштабирования от соло-фаундера до B2B-команд.
+**Главный утренний сценарий (9:00 Aha-moment):** за 60 секунд увидеть, что за ночь реально сделали агенты (без иллюзий и «обманчивых отчётов»), где есть разрыв между авто-статусом и проверкой человеком, и сформировать план быстрой итерации до вечера.
 
-## 1. Обзор и карта архитектуры
+**Критерий успеха (14 дней):** сокращение ненужных действий с агентами и нецелевых доработок минимум на **15–20%**.
 
-```plantuml
-@startmindmap
-* Product Delivery Intelligence Graph (MVP)
-** Мультиарендность (Multi-Tenant)
-*** Workspace (Организация / Соло-профиль)
-*** Project (Изолированный продукт + коннекторы)
-*** RBAC (Owner, Editor, Viewer)
-** 3 слоя графа (React Flow + Semantic Zoom)
-*** Слой 1: Стратегия (Хребет USM / Ветки Исикавы)
-*** Слой 2: Фичи и зависимости (L0-L5, Блокеры, Дрифт)
-*** Слой 3: Исполнение (Drawer: PR, Коммиты, CI, Дизайн)
-** Универсальные адаптеры (Core Interfaces)
-*** TrackerAdapter (MVP: GitHub Projects; v1: Linear, Jira)
-*** RepoAdapter (MVP: GitHub; v1: GitLab, Local Git)
-*** DesignAdapter (MVP: Builder.io Agent-Native; B2B: Figma MCP)
-*** AgentBridge (MCP-сервер для dsh, Claude Code, Cursor)
-@endmindmap
-```
+---
 
-## 2. Модель данных и мультипроектность
+## 1. Архитектурные решения (ADR)
 
-Для одинакового запуска локально (Windows, соло-фаундер) и в облаке (B2B-команда) используется **Drizzle ORM** с единой схемой: **SQLite** для локального режима и **PostgreSQL** для многопользовательского сервера.
+Все агенты обязаны соблюдать ограничения, зафиксированные в ADR:
+- [ADR-001: Multi-Tenant и Multi-User без накопления техдолга](adr/ADR-001-multi-tenant-and-multi-user.md)
+- [ADR-002: Детерминированные гейты, двойная шкала L0–L5 и Auto-Linker](adr/ADR-002-deterministic-gates-and-auto-linker.md)
+- [ADR-003: Модульная архитектура и CI-верификация графа зависимостей](adr/ADR-003-modular-architecture-and-ci-gates.md)
+- [Конвенция для внешних агентов (шаблон `github.md`)](conventions/AGENT_GITHUB_CONVENTION.md)
 
-Ключевые сущности и изоляция данных:
-- `Workspace` (`id`, `name`, `plan`) и `WorkspaceMember` (`workspace_id`, `user_id`, `role: owner | editor | viewer`) — контур авторизации и командного доступа.
-- `Project` (`id`, `workspace_id`, `slug`, `name`, `settings_json`) — единица переключения в UI; все узлы, рёбра, коннекторы и зашифрованные токены строго привязаны к `project_id`.
-- `GraphNode` (`id`, `project_id`, `type: goal | domain | feature | service`, `title`, `as_is: 0..5`, `to_be: 0..5`, `drift_status`, `spec_path`, `design_ref`, `pos_x`, `pos_y`, `version`) — смысловой узел с оптимистичной блокировкой (`version`) для многопользовательского редактирования.
-- `GraphEdge` (`id`, `project_id`, `source_id`, `target_id`, `relation: blocks | depends_on | part_of`) — направленная связь с проверкой ацикличности (DAG).
-- `EvidenceItem` (`id`, `project_id`, `node_id`, `kind: issue | pr | commit | ci | design`, `external_id`, `url`, `status`, `payload_json`) — привязанные факты из внешних систем, которые не засоряют холст и открываются на Слое 3.
+---
 
-## 3. Универсальные интерфейсы расширений
+## 2. Хранилище и модель данных (PGlite + PostgreSQL)
 
-Вся бизнес-логика в `packages/core` работает только через контракты адаптеров. Добавление Jira, GitLab или Figma сводится к реализации одного класса без правки ядра и UI.
+Используется **единая схема Drizzle ORM (`drizzle-orm/pg-core`)**:
+- **Локально (Windows, без Docker):** **PGlite** (встроенный WASM PostgreSQL в процессе Node.js).
+- **Облако / B2B:** стандартный **PostgreSQL** через `DATABASE_URL`.
 
-```typescript
-export interface ProjectContext {
-  workspaceId: string;
-  projectId: string;
-  credentials: Record<string, string>;
-}
+### Ключевые таблицы
+- `workspaces` (`id`, `name`) — в MVP один локальный `workspace_id = 'local'` (см. ADR-001).
+- `projects` (`id`, `workspace_id`, `slug`, `name`, `settings_json`) — переключение проектов в UI работает с первого дня.
+- `graph_nodes` (`id`, `project_id`, `type: goal | domain | feature | service`, `title`, `spec_path`, `auto_level: 0..5`, `human_level: 0..5`, `to_be_level: 0..5`, `drift_status: ok | warning | blocked`, `design_preview_url`, `design_board_url`, `design_artboard_url`, `pos_x`, `pos_y`, `version`, `updated_at`).
+- `graph_edges` (`id`, `project_id`, `source_id`, `target_id`, `relation: blocks | depends_on | part_of`).
+- `evidence_items` (`id`, `project_id`, `kind: issue | pr | commit | ci | test | design`, `external_id`, `url`, `status`, `payload_json`, `synced_at`).
+- `evidence_node_links` (**Many-to-Many**: `evidence_id`, `node_id`, `project_id`, `link_source: deterministic | llm | manual`, `confidence`) — позволяет одному PR или коммиту затрагивать сразу несколько модулей и видеть реальный blast radius.
 
-export interface TrackerAdapter {
-  readonly provider: 'github_projects' | 'linear' | 'jira';
-  syncWorkItems(ctx: ProjectContext): Promise<NormalizedWorkItem[]>;
-}
+---
 
-export interface RepoAdapter {
-  readonly provider: 'github' | 'gitlab' | 'local_git';
-  syncPullRequests(ctx: ProjectContext): Promise<NormalizedPR[]>;
-  getDiffForAudit(ctx: ProjectContext, prId: string): Promise<string>;
-}
+## 3. Двойная шкала готовности и детерминированные гейты
 
-export interface DesignAdapter {
-  readonly provider: 'agent_native' | 'figma_mcp';
-  getPreview(ctx: ProjectContext, designRef: string): Promise<{ imageUrl: string; editorUrl: string }>;
-  checkDesignParity(ctx: ProjectContext, designRef: string, repoPath: string): Promise<DriftReport>;
-}
-```
+Чтобы исключить «обманчивую готовность» от AI-агентов, у каждой ноды есть **две независимые шкалы**:
+1. **`auto_level` (L0–L5)** — вычисляется **только детерминированно** из фактов Git/CI (см. ADR-002):
+   - `L0`: узел создан на графе.
+   - `L1`: существует файл спеки (`spec_path`) в репозитории.
+   - `L2`: открыт PR, привязанный к узлу (`[node:<id>]` или path-mapping).
+   - `L3`: PR смержен в `main` и прошёл `typecheck`/build.
+   - `L4`: в CI прошёл автотест/контракт с тегом `@node:<id>`.
+   - `L5`: релизный тег / деплой в продакшен.
+2. **`human_level` (L0–L5)** — выставляется **только человеком** после ручной проверки.
 
-| Интерфейс | Реализация в MVP | Расширение в v1 / B2B | Протокол / Основа |
-| :--- | :--- | :--- | :--- |
-| `TrackerAdapter` | GitHub Projects v2 | Linear, Jira | GraphQL / REST API |
-| `RepoAdapter` | GitHub (PR, Commits, CI) | GitLab, Local Git | REST / Octokit + Auto-Linker |
-| `DesignAdapter` | Builder.io Agent-Native Design | Figma Remote MCP + Code Connect | MCP / A2A |
-| `AgentBridge` | Встроенный MCP-сервер PDIG | Webhook / Headless Runner (`dsh`) | Model Context Protocol |
+**Trust Gap:** если `auto_level > human_level`, карточка на графе подсвечивается бейджем «Ждёт проверки человеком». LLM-аудитор **никогда не повышает `auto_level`**, а выставляет только `drift_status = warning` с пояснением расхождений.
 
-## 4. Стек, структура репозитория и компромиссы
+---
 
-Рекомендуемая структура монорепозитория (`pnpm workspaces`, Node.js 22+, TypeScript):
+## 4. Универсальные интерфейсы адаптеров
 
-```text
-pdig/
-├── docs/ARCHITECTURE_MVP.md
-├── packages/
-│   ├── shared/              # Общие типы, схемы Zod, интерфейсы адаптеров
-│   ├── db/                  # Drizzle ORM (SQLite / Postgres), миграции, RBAC
-│   ├── core/                # DAG Rollup Engine, Auto-Linker, Drift Auditor
-│   ├── connectors/
-│   │   ├── github/          # TrackerAdapter + RepoAdapter (MVP)
-│   │   ├── agent-native/    # DesignAdapter (MVP)
-│   │   └── figma-mcp/       # DesignAdapter (B2B v1)
-│   ├── api/                 # Fastify/Hono REST + WebSocket (live sync по project_id)
-│   ├── mcp/                 # MCP-сервер для dsh, Claude Code, Cursor
-│   └── web/                 # React + React Flow + Tailwind (Project Switcher + 3 Layers)
-└── pnpm-workspace.yaml
-```
+Вся логика в `packages/core` зависит только от интерфейсов в `packages/shared`:
+- `TrackerAdapter` — MVP: GitHub Projects v2 · v1: Linear, Jira.
+- `RepoAdapter` — MVP: GitHub (PR, Commits, CI) · v1: GitLab, Local Git.
+- `DesignAdapter` — MVP: **превью экрана + ссылки на доску и artboard** (приоритет: Builder.io Agent-Native; B2B: Figma Remote MCP). Редактирование UI внутри PDIG в MVP исключено.
+- `AgentBridge` — встроенный MCP-сервер (`packages/mcp`) для `dsh`, Claude Code, Cursor.
 
-Ключевые компромиссы:
-- **Реалтайм**: WebSocket-комнаты по `project_id` + оптимистичная блокировка (`version`) вместо тяжёлого CRDT (Yjs) в MVP.
-- **Авто-привязка кода (`Auto-Linker`)**: жёсткий маппинг по тегу ветки/PR (`[node:id]`) и путям папок (`src/domain/*`), LLM-классификатор — только как фолбэк.
-- **Чистота графа**: коммиты, PR и дизайн-превью хранятся как `EvidenceItem` и раскрываются в Side Drawer (Слой 3), не перегружая холст.
+---
 
-## 5. План запуска MVP
+## 5. UX-режим «Утренний срез» (Overnight Digest)
 
-### 7 дней (Каркас и мультипроектность)
-1. Инициализировать `pnpm` монорепо, описать схему Drizzle (`Workspace`, `Project`, `GraphNode`, `GraphEdge`, `EvidenceItem`) и базовый RBAC.
-2. Зафиксировать интерфейсы `TrackerAdapter`, `RepoAdapter`, `DesignAdapter` в `packages/shared` и поднять Fastify/Hono + WebSocket по `project_id`.
-3. Собрать в `packages/web` переключатель проектов (`Project Switcher`) и базовый React Flow с сохранением координат `(x, y)`.
-
-### 30 дней (Живой MVP)
-1. Неделя 2: Реализовать `packages/connectors/github` + `Auto-Linker` + `Rollup Engine` (авто-расчёт `L0–L5` вверх по DAG).
-2. Неделя 3: Подключить `packages/connectors/agent-native` (превью экрана + вкладка UI в Drawer) и `packages/mcp` для связи с `dsh`.
-3. Неделя 4: Прогнать многопользовательский тест (2 роли + 2 проекта), обкатать на основном сервисе и подготовить `FigmaAdapter`.
+В React Flow (`packages/web`) поверх 3 слоёв (Стратегия -> Фичи/Зависимости -> Drawer доказательств) добавляется быстрый фильтр **«За ночь / с последнего визита»**:
+- Подсвечивает только узлы, по которым были коммиты/PR за последние 12–24 часа.
+- Показывает список `Trust Gap` (агент считает готовым, человек ещё не проверил) и `drift_status = warning`.
+- Показывает заблокированные ветки (`blocks`), чтобы за 60 секунд выбрать приоритет на дневную итерацию.
