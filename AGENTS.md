@@ -11,14 +11,15 @@ Before writing any code, every agent MUST read:
 - `docs/adr/ADR-001-multi-tenant-and-multi-user.md`
 - `docs/adr/ADR-002-deterministic-gates-and-auto-linker.md`
 - `docs/adr/ADR-003-modular-architecture-and-ci-gates.md`
+- `docs/adr/ADR-004-openspec-capability-dag-and-preset.md`
 - `docs/conventions/AGENT_GITHUB_CONVENTION.md`
 
 ---
 
-## 2. Spec-Driven Development: OpenSpec Workflow
+## 2. Spec-Driven Development: OpenSpec Workflow (Compiled Capability DAG)
 
 All non-trivial changes MUST follow the **OpenSpec** lifecycle before any implementation code is written:
-- `openspec/specs/<domain>/spec.md` — Source of Truth for current behavior and contracts.
+- `openspec/specs/<domain>/<feature>.md` — Source of Truth for current behavior and contracts. Every spec file MUST include the 6-field YAML frontmatter (`id`, `stage`, `domain`, `depends_on`, `modules`, `to_be`) per ADR-004 so the product graph compiles deterministically.
 - `openspec/changes/<change-id>/` — Active change proposal (`proposal.md`, `design.md`, `tasks.md`, `specs/<domain>/spec.md`).
 - Loop: **Read -> Propose -> Implement (scoped package only) -> Verify (CI + Drift Audit) -> Archive**.
 
@@ -37,9 +38,10 @@ All non-trivial changes MUST follow the **OpenSpec** lifecycle before any implem
 1. **Multi-Tenant Guardrails (ADR-001):** Every domain table, API route, core function (`ctx: RequestContext`), and WebSocket room (`project:<id>`) MUST be scoped by `project_id`. No global singleton project state.
 2. **Single Postgres Schema (PGlite + PostgreSQL):** `packages/db` uses **Drizzle `pg-core`** only (PGlite locally on Windows, PostgreSQL in cloud). Never introduce SQLite-specific schemas.
 3. **Many-to-Many Evidence & Dual Readiness (ADR-002):** Link evidence via `evidence_node_links` (M:N). `auto_level` (L0–L5) is computed strictly deterministically from Git/CI artifacts; `human_level` is set only by humans; LLM only flags `drift_status`.
-4. **Strict Modular Boundaries (ADR-003):** `packages/shared` has 0 internal deps; `packages/core` imports ONLY `packages/shared`; `packages/web` imports ONLY `packages/shared`.
-5. **Layout Preservation:** Sync jobs MUST NEVER overwrite user-pinned `(x, y)` coordinates on existing `graph_nodes`.
-6. **MVP Design Scope:** `DesignAdapter` provides preview thumbnails + deep links to board/artboard only. No embedded UI editor in MVP.
+4. **OpenSpec-Compiled DAG & Judgement Inbox (ADR-004):** Graph topology is compiled from `openspec/specs/` YAML frontmatter and `pdig.mapping.json`. Unmapped PRs/commits classified by background Batch API / CPU LLM MUST go to the **Judgement Inbox** (`link_source = 'llm'`) for human approval, never silently overwriting deterministic links.
+5. **Strict Modular Boundaries (ADR-003):** `packages/shared` has 0 internal deps; `packages/core` imports ONLY `packages/shared`; `packages/web` imports ONLY `packages/shared`.
+6. **Layout Preservation:** Sync jobs MUST NEVER overwrite user-pinned `(x, y)` coordinates on existing `graph_nodes`.
+7. **MVP Design Scope:** `DesignAdapter` provides preview thumbnails + deep links to board/artboard only. No embedded UI editor in MVP.
 
 ---
 
