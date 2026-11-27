@@ -12,7 +12,7 @@ Execute strictly inside `packages/web` (plus root `pnpm-workspace.yaml` / `packa
   - `Mode A`: Unified graph showing all nodes and edges.
   - `Mode B`: Toggle between `Product Tree` (nested stages/domains, no cross-edges) and `Dependency Graph` (focused on `blocks` edges).
   - `Mode C`: Top area for Domains/Features + fixed bottom `Platform Dock` swimlane; edges to Platform Dock are hidden by default and revealed on node hover/select.
-- [ ] **T5. Top Control Bar**: Project Switcher (mock: `Main SaaS` / `CanvasDesk`), `Overnight Digest` toggle filter, `Trust Gap Only` filter, `Drift Only` filter, and `Judgement Inbox (4)` button.
-- [ ] **T6. Layer 3 Side Drawer**: Clicking any `FeatureNode` opens a right drawer with tabs: `Spec` (renders mock YAML + Markdown), `PR & Commits` (M:N list with blast-radius tags), `UI Preview` (mock screenshot + links to Board & Artboard), plus interactive `Set Human Level (L0–L5)` buttons.
-- [ ] **T7. Judgement Inbox Modal/Drawer**: Displays 4 LLM-suggested PR-to-Node links with confidence % and working `Approve` (adds link to graph state) / `Reject` buttons.
+- [ ] **T5. Top Control Bar**: Project Switcher (mock: `Main SaaS` / `CanvasDesk`), `Overnight Digest` toggle filter, `Trust Gap Only` filter, `Drift Only` filter, `Judgement Inbox (4)` button, and compact **Adoption Metrics pill** (`Deterministic: 88% | Specs: 91%`).
+- [ ] **T6. Layer 3 Side Drawer**: Clicking any `FeatureNode` opens a right drawer with tabs: `Spec` (renders mock YAML with `id`, `aliases`, `modules` + Markdown), `PR & Commits` (M:N list with blast-radius tags), `UI Preview` (mock screenshot + links to Board & Artboard), plus interactive `Set Human Level (L0–L5)` buttons.
+- [ ] **T7. Judgement Inbox Modal/Drawer**: Displays 4 LLM-suggested PR-to-Node links with confidence % and working `Approve` (adds link to graph state & updates Adoption %) / `Reject` buttons.
 - [ ] **T8. Verification**: Run `pnpm --filter web build` and `pnpm --filter web typecheck` with zero errors. Open a Draft PR with `[node:ux-prototype]`.
