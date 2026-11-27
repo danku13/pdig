@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Product Delivery Intelligence Graph (PDIG) — MVP Architecture",
+    "output": "pdig-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "users",
+      "type": "external",
+      "label": "Users & Teams",
+      "sublabel": "Owner / Editor / Viewer",
+      "tag": "Multi-Tenant"
+    },
+    {
+      "id": "agents",
+      "type": "external",
+      "label": "AI Coding Agents",
+      "sublabel": "dsh / Claude Code / Codex",
+      "tag": "4 Cloud + 2 Local"
+    },
+    {
+      "id": "web_ui",
+      "type": "frontend",
+      "label": "React Flow UI",
+      "sublabel": "3-Layer Semantic Zoom + Project Switcher",
+      "tag": "packages/web"
+    },
+    {
+      "id": "api_gw",
+      "type": "backend",
+      "label": "Fastify / Hono API",
+      "sublabel": "REST + WS Rooms (project_id) + RBAC",
+      "tag": "packages/api"
+    },
+    {
+      "id": "core_engine",
+      "type": "backend",
+      "label": "PDIG Core Engine",
+      "sublabel": "DAG Rollup (L0-L5) + Auto-Linker + Drift Audit",
+      "tag": "packages/core"
+    },
+    {
+      "id": "db_store",
+      "type": "database",
+      "label": "Drizzle ORM Store",
+      "sublabel": "SQLite (Local) / PostgreSQL (B2B)",
+      "tag": "packages/db"
+    },
+    {
+      "id": "mcp_server",
+      "type": "backend",
+      "label": "PDIG MCP Server",
+      "sublabel": "AgentBridge (read graph / push drift)",
+      "tag": "packages/mcp"
+    },
+    {
+      "id": "tracker_adapter",
+      "type": "cloud",
+      "label": "TrackerAdapter",
+      "sublabel": "MVP: GitHub Projects v2 | v1: Linear, Jira",
+      "tag": "GraphQL / REST"
+    },
+    {
+      "id": "repo_adapter",
+      "type": "cloud",
+      "label": "RepoAdapter",
+      "sublabel": "MVP: GitHub PR, Commits, CI | v1: GitLab",
+      "tag": "Octokit + Diff"
+    },
+    {
+      "id": "design_adapter",
+      "type": "cloud",
+      "label": "DesignAdapter",
+      "sublabel": "Priority: Builder.io Agent-Native | B2B: Figma MCP",
+      "tag": "MCP / A2A"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "service",
+      "label": "PDIG Platform (Node.js + TypeScript Monorepo)",
+      "wraps": ["web_ui", "api_gw", "core_engine", "db_store", "mcp_server"]
+    },
+    {
+      "kind": "zone",
+      "label": "Universal External Connectors (Adapter Pattern)",
+      "wraps": ["tracker_adapter", "repo_adapter", "design_adapter"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "users-to-ui",
+      "from": "users",
+      "to": "web_ui",
+      "label": "HTTPS / Browser",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-to-api",
+      "from": "web_ui",
+      "to": "api_gw",
+      "label": "REST + WebSocket"
+    },
+    {
+      "id": "api-to-core",
+      "from": "api_gw",
+      "to": "core_engine",
+      "label": "project_id context"
+    },
+    {
+      "id": "api-to-db",
+      "from": "api_gw",
+      "to": "db_store",
+      "label": "RBAC + Graph CRUD"
+    },
+    {
+      "id": "core-to-db",
+      "from": "core_engine",
+      "to": "db_store",
+      "label": "Nodes / Edges / Evidence"
+    },
+    {
+      "id": "agents-to-mcp",
+      "from": "agents",
+      "to": "mcp_server",
+      "label": "MCP Protocol",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mcp-to-core",
+      "from": "mcp_server",
+      "to": "core_engine",
+      "label": "drift audit & status"
+    },
+    {
+      "id": "core-to-tracker",
+      "from": "core_engine",
+      "to": "tracker_adapter",
+      "label": "syncWorkItems()"
+    },
+    {
+      "id": "core-to-repo",
+      "from": "core_engine",
+      "to": "repo_adapter",
+      "label": "syncPullRequests()"
+    },
+    {
+      "id": "core-to-design",
+      "from": "core_engine",
+      "to": "design_adapter",
+      "label": "getPreview() / checkParity()",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "3-Layer Semantic Zoom",
+      "items": [
+        "Layer 1: Strategy (USM backbone & Ishikawa domains)",
+        "Layer 2: Features, Dependencies (L0-L5) & Drift flags",
+        "Layer 3: Evidence Drawer (PRs, Commits, CI, UI Preview)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Multi-Tenant & Projects",
+      "items": [
+        "Workspace -> Project Switcher isolation by project_id",
+        "RBAC roles: Owner, Editor, Viewer",
+        "Dual DB via Drizzle: SQLite local / PostgreSQL cloud"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Universal Extensible Adapters",
+      "items": [
+        "Strict TypeScript contracts in packages/shared",
+        "MVP ships GitHub + Builder.io Agent-Native",
+        "v1/B2B adds Linear, Jira, GitLab, Figma Remote MCP"
+      ]
+    }
+  ]
+}

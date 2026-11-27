@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1160" height="660" rx="16" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="40" y="40" fill="#f8fafc" font-size="22" font-weight="700">Product Delivery Intelligence Graph (PDIG) — MVP Architecture</text>
+  <text x="40" y="64" fill="#94a3b8" font-size="13">Multi-Tenant Node.js + React Flow Control Panel · Universal Adapters (Trackers, Repos, UI Editors, MCP)</text>
+
+  <!-- Boundary: PDIG Platform -->
+  <rect x="245" y="90" width="465" height="430" rx="12" fill="#1e293b" fill-opacity="0.45" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="262" y="112" fill="#38bdf8" font-size="12" font-weight="600" letter-spacing="0.4">PDIG PLATFORM (NODE.JS + TYPESCRIPT MONOREPO)</text>
+
+  <!-- Boundary: Universal Connectors -->
+  <rect x="745" y="90" width="375" height="430" rx="12" fill="#1e293b" fill-opacity="0.45" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="762" y="112" fill="#a78bfa" font-size="12" font-weight="600" letter-spacing="0.4">UNIVERSAL CONNECTORS (ADAPTER PATTERN)</text>
+
+  <!-- External: Users & Teams -->
+  <g transform="translate(36, 134)">
+    <rect width="172" height="74" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">Users &amp; Teams</text>
+    <text x="14" y="45" fill="#94a3b8" font-size="11.5">Owner / Editor / Viewer</text>
+    <rect x="14" y="53" width="84" height="15" rx="4" fill="#0c4a6e"/>
+    <text x="20" y="64" fill="#7dd3fc" font-size="10" font-weight="600">Multi-Tenant</text>
+  </g>
+
+  <!-- External: AI Coding Agents -->
+  <g transform="translate(36, 420)">
+    <rect width="172" height="78" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">AI Coding Agents</text>
+    <text x="14" y="45" fill="#94a3b8" font-size="11.5">dsh / Claude / Codex</text>
+    <rect x="14" y="55" width="106" height="15" rx="4" fill="#064e3b"/>
+    <text x="20" y="66" fill="#6ee7b7" font-size="10" font-weight="600">4 Cloud + 2 Local</text>
+  </g>
+
+  <!-- Platform: React Flow UI -->
+  <g transform="translate(268, 134)">
+    <rect width="194" height="74" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">React Flow UI</text>
+    <text x="14" y="44" fill="#94a3b8" font-size="11">3 Layers + Project Switcher</text>
+    <text x="14" y="62" fill="#38bdf8" font-size="10.5" font-weight="600">packages/web</text>
+  </g>
+
+  <!-- Platform: Fastify / Hono API -->
+  <g transform="translate(494, 134)">
+    <rect width="194" height="74" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">Fastify / Hono API</text>
+    <text x="14" y="44" fill="#94a3b8" font-size="11">REST + WS (project_id) + RBAC</text>
+    <text x="14" y="62" fill="#cbd5e1" font-size="10.5" font-weight="600">packages/api</text>
+  </g>
+
+  <!-- Platform: PDIG Core Engine -->
+  <g transform="translate(268, 275)">
+    <rect width="194" height="82" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">PDIG Core Engine</text>
+    <text x="14" y="44" fill="#94a3b8" font-size="11">DAG Rollup (L0–L5)</text>
+    <text x="14" y="59" fill="#94a3b8" font-size="11">Auto-Linker &amp; Drift Audit</text>
+    <text x="14" y="74" fill="#fbbf24" font-size="10.5" font-weight="600">packages/core</text>
+  </g>
+
+  <!-- Platform: Drizzle ORM Store -->
+  <g transform="translate(494, 275)">
+    <rect width="194" height="82" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">Drizzle ORM Store</text>
+    <text x="14" y="44" fill="#94a3b8" font-size="11">SQLite (Local Windows)</text>
+    <text x="14" y="59" fill="#94a3b8" font-size="11">PostgreSQL (B2B Cloud)</text>
+    <text x="14" y="74" fill="#cbd5e1" font-size="10.5" font-weight="600">packages/db</text>
+  </g>
+
+  <!-- Platform: PDIG MCP Server -->
+  <g transform="translate(268, 420)">
+    <rect width="194" height="78" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">PDIG MCP Server</text>
+    <text x="14" y="44" fill="#94a3b8" font-size="11">AgentBridge (Graph &amp; Drift)</text>
+    <text x="14" y="64" fill="#34d399" font-size="10.5" font-weight="600">packages/mcp</text>
+  </g>
+
+  <!-- Connector: TrackerAdapter -->
+  <g transform="translate(768, 134)">
+    <rect width="330" height="78" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">TrackerAdapter</text>
+    <text x="14" y="45" fill="#cbd5e1" font-size="11.5">MVP: GitHub Projects v2 · v1: Linear, Jira</text>
+    <text x="14" y="65" fill="#c4b5fd" font-size="10.5" font-weight="600">syncWorkItems(ctx) · GraphQL / REST</text>
+  </g>
+
+  <!-- Connector: RepoAdapter -->
+  <g transform="translate(768, 260)">
+    <rect width="330" height="78" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">RepoAdapter</text>
+    <text x="14" y="45" fill="#cbd5e1" font-size="11.5">MVP: GitHub PR, Commits, CI · v1: GitLab</text>
+    <text x="14" y="65" fill="#c4b5fd" font-size="10.5" font-weight="600">syncPullRequests(ctx) · getDiffForAudit()</text>
+  </g>
+
+  <!-- Connector: DesignAdapter -->
+  <g transform="translate(768, 386)">
+    <rect width="330" height="78" rx="10" fill="#1e293b" stroke="#f472b6" stroke-width="1.5"/>
+    <text x="14" y="26" fill="#f8fafc" font-size="14" font-weight="600">DesignAdapter</text>
+    <text x="14" y="45" fill="#cbd5e1" font-size="11.5">Priority: Builder.io Agent-Native · B2B: Figma</text>
+    <text x="14" y="65" fill="#f9a8d4" font-size="10.5" font-weight="600">getPreview() · checkDesignParity() · MCP</text>
+  </g>
+
+  <!-- Connections -->
+  <!-- Users -> UI -->
+  <path d="M 208 171 L 266 171" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+  <text x="214" y="162" fill="#7dd3fc" font-size="10">HTTPS</text>
+
+  <!-- UI -> API -->
+  <path d="M 462 171 L 492 171" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- API -> DB -->
+  <path d="M 591 208 L 591 273" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="598" y="245" fill="#94a3b8" font-size="10">CRUD / RBAC</text>
+
+  <!-- API -> Core -->
+  <path d="M 530 208 L 530 242 L 365 242 L 365 273" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="396" y="236" fill="#94a3b8" font-size="10">project_id</text>
+
+  <!-- Core -> DB -->
+  <path d="M 462 316 L 492 316" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Agents -> MCP -->
+  <path d="M 208 459 L 266 459" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+  <text x="220" y="450" fill="#6ee7b7" font-size="10">MCP</text>
+
+  <!-- MCP -> Core -->
+  <path d="M 365 420 L 365 359" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+  <text x="372" y="394" fill="#6ee7b7" font-size="10">drift &amp; status</text>
+
+  <!-- Core -> Connectors bus -->
+  <path d="M 462 332 L 478 332 L 478 390 L 728 390 L 728 173 L 766 173" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M 728 299 L 766 299" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M 728 390 L 728 425 L 766 425" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+
+  <!-- Summary Cards -->
+  <g transform="translate(36, 545)">
+    <rect width="346" height="86" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+    <circle cx="20" cy="22" r="5" fill="#38bdf8"/>
+    <text x="33" y="26" fill="#f8fafc" font-size="13" font-weight="600">3-Layer Semantic Zoom</text>
+    <text x="16" y="46" fill="#94a3b8" font-size="11">• L1: Strategy (USM Backbone &amp; Ishikawa)</text>
+    <text x="16" y="61" fill="#94a3b8" font-size="11">• L2: Features (L0–L5), Blockers &amp; Drift</text>
+    <text x="16" y="76" fill="#94a3b8" font-size="11">• L3: Evidence Drawer (PR, Commits, UI)</text>
+  </g>
+
+  <g transform="translate(407, 545)">
+    <rect width="346" height="86" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+    <circle cx="20" cy="22" r="5" fill="#34d399"/>
+    <text x="33" y="26" fill="#f8fafc" font-size="13" font-weight="600">Multi-Tenant &amp; Projects</text>
+    <text x="16" y="46" fill="#94a3b8" font-size="11">• Workspace → Project Switcher isolation</text>
+    <text x="16" y="61" fill="#94a3b8" font-size="11">• RBAC roles: Owner / Editor / Viewer</text>
+    <text x="16" y="76" fill="#94a3b8" font-size="11">• Drizzle ORM: SQLite local / Postgres cloud</text>
+  </g>
+
+  <g transform="translate(778, 545)">
+    <rect width="342" height="86" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+    <circle cx="20" cy="22" r="5" fill="#f472b6"/>
+    <text x="33" y="26" fill="#f8fafc" font-size="13" font-weight="600">Universal Adapters</text>
+    <text x="16" y="46" fill="#94a3b8" font-size="11">• Strict TS contracts in packages/shared</text>
+    <text x="16" y="61" fill="#94a3b8" font-size="11">• MVP: GitHub + Builder.io Agent-Native</text>
+    <text x="16" y="76" fill="#94a3b8" font-size="11">• B2B v1: Linear, Jira, GitLab, Figma MCP</text>
+  </g>
+</svg>
