@@ -7,6 +7,7 @@ import type {
   PlatformService,
   Project,
 } from "../types";
+import { NARRATIVEFOX_PROJECT } from "./narrativefoxProject";
 
 // ---------------------------------------------------------------------------
 // Mock dataset for openspec/changes/001-ux-prototype (T2).
@@ -75,6 +76,56 @@ export const DOMAIN_STYLES: Record<
     headerBg: "bg-rose-50",
     dot: "bg-rose-500",
     bar: "bg-rose-500",
+  },
+  // NarrativeFox (real issues import) — generated domain ids
+  "nfx-payments": {
+    chip: "bg-emerald-100 text-emerald-700",
+    border: "border-emerald-300",
+    headerBg: "bg-emerald-50",
+    dot: "bg-emerald-500",
+    bar: "bg-emerald-500",
+  },
+  "nfx-publish": {
+    chip: "bg-sky-100 text-sky-700",
+    border: "border-sky-300",
+    headerBg: "bg-sky-50",
+    dot: "bg-sky-500",
+    bar: "bg-sky-500",
+  },
+  "nfx-workflow": {
+    chip: "bg-violet-100 text-violet-700",
+    border: "border-violet-300",
+    headerBg: "bg-violet-50",
+    dot: "bg-violet-500",
+    bar: "bg-violet-500",
+  },
+  "nfx-base-v2": {
+    chip: "bg-indigo-100 text-indigo-700",
+    border: "border-indigo-300",
+    headerBg: "bg-indigo-50",
+    dot: "bg-indigo-500",
+    bar: "bg-indigo-500",
+  },
+  "nfx-infra": {
+    chip: "bg-zinc-100 text-zinc-700",
+    border: "border-zinc-300",
+    headerBg: "bg-zinc-50",
+    dot: "bg-zinc-500",
+    bar: "bg-zinc-500",
+  },
+  "nfx-product": {
+    chip: "bg-rose-100 text-rose-700",
+    border: "border-rose-300",
+    headerBg: "bg-rose-50",
+    dot: "bg-rose-500",
+    bar: "bg-rose-500",
+  },
+  "nfx-misc": {
+    chip: "bg-amber-100 text-amber-700",
+    border: "border-amber-300",
+    headerBg: "bg-amber-50",
+    dot: "bg-amber-500",
+    bar: "bg-amber-500",
   },
 };
 
@@ -321,6 +372,7 @@ export const PROJECTS: Project[] = [
     inbox: canvasInbox,
     history: { prCount: 40, deterministicCount: 35 },
   },
+  NARRATIVEFOX_PROJECT,
 ];
 
 export const DEFAULT_PROJECT_ID: Project["id"] = "main-saas";

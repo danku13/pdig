@@ -10,9 +10,10 @@ export type Relation = "blocks" | "depends_on" | "part_of";
 
 export type StreamId = "cloud-1" | "cloud-2" | "cloud-3" | "cloud-4" | "dsh-5" | "dsh-6";
 
-export type DomainId = "onboarding" | "core" | "billing" | "analytics" | "canvas";
+/** Real projects (e.g. the NarrativeFox import) bring arbitrary domain ids. */
+export type DomainId = string;
 
-export type ProjectId = "main-saas" | "canvas-desk";
+export type ProjectId = "main-saas" | "canvas-desk" | "narrativefox";
 
 export type EvidenceKind = "pr" | "commit";
 
