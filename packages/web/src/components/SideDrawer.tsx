@@ -106,10 +106,6 @@ function SpecTab({ feature }: { feature: GraphFeature }) {
         </div>
       )}
       <pre className="pdig-scroll overflow-x-auto rounded-lg bg-slate-900 p-3 font-mono text-[11px] leading-relaxed text-slate-200">{yaml}</pre>
-      <div>
-        <div className="text-xs font-bold text-slate-800">{feature.title}</div>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{s.summary}</p>
-      </div>
       <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
         <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600">to_be: L{s.toBe}</span>
         <span className={`rounded px-1.5 py-0.5 font-medium ${s.valid ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
@@ -232,9 +228,10 @@ export function SideDrawer({ feature, effectiveHuman, evidence, onSetHumanLevel,
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${styles.dot}`} />
-              <h2 className="truncate text-sm font-bold text-slate-900">{feature.title}</h2>
+              <h2 className="text-sm font-bold leading-snug text-slate-900">{feature.title}</h2>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-1">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">{feature.spec.summary}</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
               <span className={`rounded px-1.5 py-px text-[9px] font-semibold ${styles.chip}`}>{feature.spec.domain} · S{feature.stage}</span>
               <span className="rounded bg-slate-100 px-1.5 py-px font-mono text-[9px] text-slate-500">{feature.spec.id}</span>
               {gap && (
